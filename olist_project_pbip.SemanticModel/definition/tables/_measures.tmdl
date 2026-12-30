@@ -1,0 +1,200 @@
+table _measures
+	lineageTag: c90fa23f-c869-4b83-ab11-6f3340de50a6
+
+	measure 'Total Orders' = COUNT(Fact_Orders[order_id])
+		formatString: #,0
+		lineageTag: 7fe080d1-605e-465e-9df7-bbb2ff6757e2
+
+	measure 'Total Revenue' =
+			
+			SUM('Fact_OrderItems'[freight_value]) + SUM('Fact_OrderItems'[price])
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: f54fbea4-5c5c-4cd7-bd7a-b993a7804a8d
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "MathematicalAddition"
+				}
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Total Customer' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Dim_Customers[customer_unique_id]),
+			    CROSSFILTER(Fact_Orders[customer_id], Dim_Customers[customer_id], BOTH)
+			)
+		formatString: 0.0
+		lineageTag: c2cf70a0-617c-4568-ab4b-4526f914ace0
+
+	measure AOV = DIVIDE([Total Revenue], DISTINCTCOUNT(Fact_OrderItems[order_id]))
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 8cacbee5-f940-4620-be72-176bd10c6e9c
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Delivered Orders' = CALCULATE([Total Orders], Fact_Orders[order_status]="delivered")
+		formatString: #,0.0
+		lineageTag: 990a6c8a-3ab1-4efd-a2ce-6bebf0b77cca
+
+	measure 'Delivery Rate' = DIVIDE([Delivered Orders],[Total Orders])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 497fec29-894c-4ea0-9718-85d9b7db4dc4
+
+	measure 'Revenue PM' =
+			
+			IF(
+			    ISINSCOPE(Dim_Date[MonthName]),
+			    CALCULATE([Total Revenue], PREVIOUSMONTH(Dim_Date[Date]))
+			)
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 954e844f-d109-45cd-bc15-2cc21c570c54
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Mom Growth' = (DIVIDE([Total Revenue]-[Revenue PM],[Revenue PM]))
+		formatString: 0%;-0%;0%
+		lineageTag: 374bfdeb-304d-4c11-a5ee-365e2f5acefd
+
+	measure 'Revenue YTD' = TOTALYTD([Total Revenue],Dim_Date[Date])
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: c86c1d1c-e4ea-4d1c-9b88-0d06838fd4e5
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Revenue PY' = CALCULATE([Total Revenue],SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 1deb9907-92fa-48d4-8c65-0f459cb1bfd8
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'YOY growth' =
+			
+			IF(
+			    ISINSCOPE(Dim_Date[Year]) && [Revenue PY] > 100000,
+			    DIVIDE([Total Revenue] - [Revenue PY], [Revenue PY])
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fc128d5e-6e2e-4db1-af9d-e07014ef2cfb
+
+	measure '% Repeat Customer Rate' = DIVIDE( COUNTROWS( (FILTER( VALUES(Dim_Customers[customer_unique_id]),[Total Orders]>1))),[Total Customer])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 290ef483-0631-4e5d-9efa-74a1ec544c32
+
+	measure 'Repeat Customer' = COUNTROWS( (FILTER( VALUES(Dim_Customers[customer_unique_id]),[Total Orders]>1)))
+		formatString: 0
+		lineageTag: 6d0a45dc-336e-4354-ae45-e4f693b0fbbd
+
+	measure 'Category Rank' = IF(HASONEVALUE(Dim_Products[product_category_name_english]),RANKX(ALL(Dim_Products[product_category_name_english]),[% Of Total Revenue]))
+		lineageTag: 128c45ba-dd72-4924-b052-2e5817c2d6c2
+
+		formatStringDefinition = "0"
+
+	measure '% Of Total Revenue' = DIVIDE([Total Revenue],( CALCULATE([Total Revenue],REMOVEFILTERS(Dim_Products[product_category_name_english]))))
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		lineageTag: 2106bd18-2d0f-49e4-88b5-f4327cce6d79
+
+	measure 'Total Products' = DISTINCTCOUNT(Fact_OrderItems[product_id])
+		formatString: 0
+		lineageTag: 2dda2fd2-f6f7-4beb-a954-e1767dcb4b5a
+
+	measure 'AVG Payment Installment' = AVERAGE(Fact_Payments[payment_installments])
+		lineageTag: bfa2e23b-31e0-445a-a6b1-71e1eb335c5f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Payment Value' = AVERAGE(Fact_Payments[payment_value])
+		formatString: 0.00
+		lineageTag: 03ca90df-36a5-4565-a1ec-9e96645226de
+
+	measure 'Credit Card Payment Share' = DIVIDE(CALCULATE(SUM(Fact_Payments[payment_value]),Fact_Payments[payment_type]="Credit Card"),CALCULATE(SUM(Fact_Payments[payment_value]),REMOVEFILTERS(Fact_Payments[payment_type])))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 44955f95-cd5b-44e0-b17e-6226c431dafa
+
+	measure 'Orders (Payments)' = DISTINCTCOUNT(Fact_Payments[order_id])
+		formatString: 0
+		lineageTag: dade4939-7743-4aa4-b4f6-5baa486c6a9b
+
+	measure 'AVG Review Score' = DIVIDE(SUM(Fact_Reviews[review_score]),COUNT(Fact_Reviews[review_score]))
+		lineageTag: fdbe19bb-083b-4393-ab81-916a18be38eb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Revenue per Seller' = DIVIDE([Total Revenue],[Total Seller])
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 9e730670-ef0d-494c-bf77-3a7a716eee3d
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Total Seller' = DISTINCTCOUNT(Fact_OrderItems[seller_id])
+		formatString: 0
+		lineageTag: 54a38d24-b8c6-4473-8d88-f8bc0e4ea3be
+
+	measure 'AVG Delivery Days' = CALCULATE ( AVERAGEX(Fact_Orders,DATEDIFF([order_purchase_timestamp],[order_delivered_customer_date],DAY)),Fact_Orders[order_status]="delivered")
+		lineageTag: d02002e0-810b-431b-86c9-72f152021618
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AVG Freight Value' = DIVIDE(SUM(Fact_OrderItems[freight_value]),COUNT(Fact_OrderItems[freight_value]))
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 965c998a-9b7b-4b1b-b6cc-83a3dcb5ff19
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'Freight-to-Price Ratio' = DIVIDE(SUM(Fact_OrderItems[freight_value]),SUM(Fact_OrderItems[price]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 7c1635a0-2cbc-41a6-9438-eee4424a376f
+
+	measure 'Avg Product Price' = AVERAGE(Fact_OrderItems[price])
+		formatString: "R$"#,0.00;-"R$"#,0.00;"R$"#,0.00
+		lineageTag: 0fc0aa17-10b4-4b1d-968d-59305e64db21
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	measure 'YoY Growth (Jan–Aug ''18)' = ```
+			
+			VAR Rev2018 = 
+			    CALCULATE(
+			        [Total Revenue],
+			        Dim_Date[Year] = 2018,
+			        Dim_Date[MonthNumber] <= 8
+			    )
+			VAR Rev2017 = 
+			    CALCULATE(
+			        [Total Revenue],
+			        Dim_Date[Year] = 2017,
+			        Dim_Date[MonthNumber] <= 8
+			    )
+			RETURN
+			    DIVIDE(Rev2018 - Rev2017, Rev2017)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9958ce6d-0f78-47ca-8c41-308fb61b8e36
+
+	measure 'Total Payment Value' = SUM(Fact_Payments[payment_value])
+		formatString: "R$"#,0.0;-"R$"#,0.0;"R$"#,0.0
+		lineageTag: e8431206-afd3-4c0b-8d3d-66ac33f67de3
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-BR"}
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 582a533c-9c71-43b6-9745-6ca2e33bea0a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 9c98d66538a44ca0a7020726a6bec0a4
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

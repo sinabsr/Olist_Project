@@ -1,0 +1,170 @@
+table Fact_Orders
+	lineageTag: 2ee49f0d-3cc5-4166-8285-cb3eda5cedf3
+
+	measure 'Late Delivery Rate' = DIVIDE(CALCULATE([Delivered Orders],FILTER(Fact_Orders,Fact_Orders[order_delivered_customer_date]>Fact_Orders[order_estimated_delivery_date])),[Delivered Orders])+0
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: aaca4365-8df6-474b-bd82-0e5611c1833b
+
+	column order_id
+		dataType: string
+		lineageTag: 970025e2-53c0-4162-b141-457ea83a1c57
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: d4a972f2-320d-4f94-8386-78ebbb7b55a6
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 06e760c9-97cb-4e08-bddf-dba8b08e2987
+		summarizeBy: none
+		sourceColumn: order_status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3e834b91-a92d-4052-9964-9e1398a74fc9
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bac8b9a7-5394-4612-a10f-35a247898b65
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		variation Variation
+			isDefault
+			relationship: af91460b-6756-4fe8-8149-49f132d60fb9
+			defaultHierarchy: LocalDateTable_51c1b400-b666-4140-bd3f-a4efa1836ae3.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d3bd1b29-0781-468a-995f-46ca28a3d1d6
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		variation Variation
+			isDefault
+			relationship: 5c9246e4-8fe5-4282-8ca8-b963eefcc1ec
+			defaultHierarchy: LocalDateTable_58453d1e-79a6-43ee-883f-930b2e06c9b3.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1a4fc0d5-4bfe-443b-8c44-5dad18d9c0b3
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: 7b61fb98-0dd2-4045-8968-1ec21c4e28f3
+			defaultHierarchy: LocalDateTable_42c3b60c-b94f-4402-8f9b-6ff54250e897.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3fe69e22-e1d9-4d06-a5f4-3025919f8266
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 13da1e0a-1d7c-4070-b47d-1cb635d247a9
+			defaultHierarchy: LocalDateTable_c5b3f30d-ef06-42f1-bab6-8215ceb42c82.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4315dd46-8111-4b8c-92a6-dd1a89e8c6aa
+		summarizeBy: none
+		sourceColumn: order_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivary_days = DATEDIFF(Fact_Orders[order_purchase_timestamp], Fact_Orders[order_delivered_customer_date], DAY)
+		formatString: 0
+		lineageTag: 169a1bfd-913a-4279-9ed7-f0a5ff5037fb
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery Status' = IF(ISBLANK(Fact_Orders[order_delivered_customer_date]),"Not Delivered",IF(Fact_Orders[order_estimated_delivery_date]<Fact_Orders[order_delivered_customer_date],"Late","On Time"))
+		lineageTag: dcc47f33-13ae-4192-a858-372f28d7f72c
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Orders = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "orders"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 2", {{"order_approved_at", type datetime}, {"order_estimated_delivery_date", type datetime}}),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "order_purchase_timestamp", "order_purchase_timestamp - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"order_purchase_timestamp - Copy", "order_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"order_date", type date}, {"order_purchase_timestamp", type date}, {"order_approved_at", type date}, {"order_delivered_carrier_date", type date}, {"order_delivered_customer_date", type date}, {"order_estimated_delivery_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

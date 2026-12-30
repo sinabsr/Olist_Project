@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Dim_Customers","Dim_Sellers","Fact_Orders","Fact_OrderItems","Dim_Products","Fact_Payments","Fact_Reviews","olist_products_dataset","product_category_name_translation"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Customers
+ref table Dim_Sellers
+ref table Fact_Orders
+ref table DateTableTemplate_3429b32d-9d5f-47f6-9256-8e61a36f0e02
+ref table LocalDateTable_51c1b400-b666-4140-bd3f-a4efa1836ae3
+ref table LocalDateTable_58453d1e-79a6-43ee-883f-930b2e06c9b3
+ref table LocalDateTable_42c3b60c-b94f-4402-8f9b-6ff54250e897
+ref table LocalDateTable_c5b3f30d-ef06-42f1-bab6-8215ceb42c82
+ref table Fact_OrderItems
+ref table LocalDateTable_80082a3c-b61b-4c8d-b736-310b5a6dbd28
+ref table Fact_Payments
+ref table Fact_Reviews
+ref table LocalDateTable_64291320-3ea2-427a-b0be-4c124c586bbd
+ref table LocalDateTable_a1ee8346-4415-4bc4-b82d-c8b0eb5d4134
+ref table Dim_Products
+ref table _measures
+ref table Dim_Date
+
+ref cultureInfo en-US
+

@@ -1,0 +1,72 @@
+table Fact_Payments
+	lineageTag: b3ddebf2-d164-4091-bb8e-219800b3a24e
+
+	column order_id
+		dataType: string
+		lineageTag: 2bdc1832-76f2-4325-b9db-3cf2bfba848e
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_sequential
+		dataType: int64
+		formatString: 0
+		lineageTag: c9fb7055-1b23-4f95-9e0e-dfc1320ffa68
+		summarizeBy: sum
+		sourceColumn: payment_sequential
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: ba9c112f-d2f2-445e-b80a-c51b91514126
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_installments
+		dataType: int64
+		formatString: 0
+		lineageTag: ff22195b-e46e-43f3-bacc-5d884f3d12c9
+		summarizeBy: sum
+		sourceColumn: payment_installments
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_value
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 4accc740-6990-4215-8128-d58052f8e9a2
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Payments = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_order_payments_dataset"]}[Data],
+				  #"Replaced value" = Table.ReplaceValue(#"Navigation 2", "_", " ", Replacer.ReplaceText, {"payment_type"}),
+				  #"Capitalized each word" = Table.TransformColumns(#"Replaced value", {{"payment_type", each Text.Proper(_), type nullable text}})
+				in
+				  #"Capitalized each word"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

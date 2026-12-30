@@ -1,0 +1,65 @@
+table Dim_Sellers
+	lineageTag: f8397537-934f-49b7-b399-f36f09fcb543
+
+	column seller_id
+		dataType: string
+		lineageTag: 11b0cbcd-33b1-40c0-ae73-616d95ebd161
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_zip_code_prefix_fixed
+		dataType: string
+		lineageTag: f8f3457d-d6c2-43c5-bf1d-22dae690fc40
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix_fixed
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_city
+		dataType: string
+		lineageTag: 8ecd2c39-4319-46d9-a364-a0adc139ee29
+		summarizeBy: none
+		sourceColumn: seller_city
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Seller State'
+		dataType: string
+		lineageTag: 32ec88cc-8985-41f9-b2d7-c8aee745d496
+		summarizeBy: none
+		sourceColumn: Seller State
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sellers = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_sellers_dataset"]}[Data],
+				  #"Added custom" = Table.AddColumn(#"Navigation 2", "zip_code_prefix_fixed", each Text.PadStart(Text.From(seller_zip_code_prefix),5,"0")),
+				  #"Removed columns" = Table.RemoveColumns(#"Added custom", {"zip_code_prefix_fixed"}),
+				  #"Added custom 1" = Table.TransformColumnTypes(Table.AddColumn(#"Removed columns", "seller_zip_code_prefix_fixed", each Text.PadStart(Text.From(seller_zip_code_prefix),5,"0")), {{"seller_zip_code_prefix_fixed", type text}}),
+				  #"Removed columns 1" = Table.RemoveColumns(#"Added custom 1", {"seller_zip_code_prefix_fixed"}),
+				  #"Added custom 2" = Table.TransformColumnTypes(Table.AddColumn(#"Removed columns 1", "seller_zip_code_prefix_fixed", each Text.PadStart(Text.From([seller_zip_code_prefix]),5,"0")), {{"seller_zip_code_prefix_fixed", type text}}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Added custom 2", {"seller_id", "seller_zip_code_prefix_fixed", "seller_zip_code_prefix", "seller_city", "seller_state"}),
+				  #"Removed columns 2" = Table.RemoveColumns(#"Reordered columns", {"seller_zip_code_prefix"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed columns 2",{{"seller_state", "Seller State"}})
+				in
+				  #"Renamed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+expression olist_products_dataset =
+		let
+		  Source = Sql.Databases("."),
+		  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+		  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_products_dataset"]}[Data],
+		  #"Duplicated column" = Table.DuplicateColumn(#"Navigation 2", "product_category_name", "product_category_name - Copy"),
+		  #"Reordered columns" = Table.ReorderColumns(#"Duplicated column", {"product_id", "product_category_name", "product_category_name - Copy", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"}),
+		  #"Renamed columns" = Table.RenameColumns(#"Reordered columns", {{"product_category_name - Copy", "product_category_name_english"}}),
+		  #"Removed columns" = Table.RemoveColumns(#"Renamed columns", {"product_category_name_english"}),
+		  #"Merged queries" = Table.NestedJoin(#"Removed columns", {"product_category_name"}, product_category_name_translation, {"product_category_name_english"}, "product_category_name_translation", JoinKind.LeftOuter),
+		  #"Expanded product_category_name_translation" = Table.ExpandTableColumn(#"Merged queries", "product_category_name_translation", {"product_category_name_english"}, {"product_category_name_translation.product_category_name_english"}),
+		  #"Replaced value" = Table.ReplaceValue(#"Expanded product_category_name_translation", null, "Unknown", Replacer.ReplaceValue, {"product_category_name_translation.product_category_name_english"})
+		in
+		  #"Replaced value"
+	lineageTag: 06715deb-d167-4136-bd9a-b8a8f931546d
+
+	annotation PBI_ResultType = Table
+
+expression product_category_name_translation =
+		let
+		  Source = Sql.Databases("."),
+		  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+		  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "product_category_name_translation"]}[Data],
+		  #"Renamed columns" = Table.RenameColumns(#"Navigation 2", {{"column1", "product_category_name"}, {"column2", "product_category_name_english"}}),
+		  #"Promoted headers" = Table.PromoteHeaders(#"Renamed columns", [PromoteAllScalars = true])
+		in
+		  #"Promoted headers"
+	lineageTag: 9d5d89b8-66b1-43c1-950e-574b0e1a2618
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,97 @@
+table Fact_OrderItems
+	lineageTag: a8f52f55-eb33-4fa0-8d6e-04312a0130e1
+
+	column order_id
+		dataType: string
+		lineageTag: bd3bc70f-474b-46da-8f0b-8a023f20e420
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ca503926-4cbf-4951-9ae6-acc3024bec78
+		summarizeBy: sum
+		sourceColumn: order_item_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: fee39aff-8c5c-4620-acd5-c98c47ad2de6
+		summarizeBy: none
+		sourceColumn: product_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		lineageTag: ef080c6a-d506-4b7d-acfe-e8d2f0f80774
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_limit_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3709ebdc-2d64-4289-a8cb-a54376d5eba6
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+		variation Variation
+			isDefault
+			relationship: 637022a6-2bf9-4791-9e05-dfd0752ccb7c
+			defaultHierarchy: LocalDateTable_80082a3c-b61b-4c8d-b736-310b5a6dbd28.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		formatString: 0.00
+		lineageTag: 180fc44c-2b81-497b-b836-132df83e6120
+		summarizeBy: sum
+		sourceColumn: price
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_value
+		dataType: double
+		formatString: 0.00
+		lineageTag: bc580ed2-542d-4fff-a4ef-7b0822598319
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_OrderItems = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_order_items_dataset"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 2", {{"shipping_limit_date", type datetime}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

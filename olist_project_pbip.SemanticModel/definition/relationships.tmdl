@@ -1,0 +1,68 @@
+relationship af91460b-6756-4fe8-8149-49f132d60fb9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.order_approved_at
+	toColumn: LocalDateTable_51c1b400-b666-4140-bd3f-a4efa1836ae3.Date
+
+relationship 5c9246e4-8fe5-4282-8ca8-b963eefcc1ec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.order_delivered_carrier_date
+	toColumn: LocalDateTable_58453d1e-79a6-43ee-883f-930b2e06c9b3.Date
+
+relationship 7b61fb98-0dd2-4045-8968-1ec21c4e28f3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.order_delivered_customer_date
+	toColumn: LocalDateTable_42c3b60c-b94f-4402-8f9b-6ff54250e897.Date
+
+relationship 13da1e0a-1d7c-4070-b47d-1cb635d247a9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.order_estimated_delivery_date
+	toColumn: LocalDateTable_c5b3f30d-ef06-42f1-bab6-8215ceb42c82.Date
+
+relationship 637022a6-2bf9-4791-9e05-dfd0752ccb7c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_OrderItems.shipping_limit_date
+	toColumn: LocalDateTable_80082a3c-b61b-4c8d-b736-310b5a6dbd28.Date
+
+relationship AutoDetected_893964b9-7059-4c4b-9d10-148a22962814
+	fromColumn: Fact_OrderItems.seller_id
+	toColumn: Dim_Sellers.seller_id
+
+relationship AutoDetected_688178c6-410a-485b-a36e-658c0b500f4f
+	fromColumn: Fact_OrderItems.order_id
+	toColumn: Fact_Orders.order_id
+
+relationship AutoDetected_53a8a5c2-f897-4616-955e-bd7e64d4051b
+	fromColumn: Fact_Payments.order_id
+	toColumn: Fact_Orders.order_id
+
+relationship 559d6c7b-b5de-4ed0-a053-a0d67f892d83
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Reviews.review_creation_date
+	toColumn: LocalDateTable_64291320-3ea2-427a-b0be-4c124c586bbd.Date
+
+relationship ec012ac1-8e84-4ae2-85bf-89a70b803dba
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Reviews.review_answer_timestamp
+	toColumn: LocalDateTable_a1ee8346-4415-4bc4-b82d-c8b0eb5d4134.Date
+
+relationship AutoDetected_139afe73-57c5-4d37-b3a3-5b21a727e3df
+	fromColumn: Fact_OrderItems.product_id
+	toColumn: Dim_Products.product_id
+
+relationship 41102877-0db1-a6b1-365d-7bd6428bfe23
+	fromColumn: Fact_Orders.customer_id
+	toColumn: Dim_Customers.customer_id
+
+relationship c79d0918-07ba-8fb4-6aaa-857e48b4b8f5
+	fromColumn: Fact_Reviews.order_id
+	toColumn: Fact_Orders.order_id
+
+relationship 448a10a5-2d2e-7302-d01f-06faa66b7117
+	isActive: false
+	fromColumn: Fact_Orders.order_purchase_timestamp
+	toColumn: Dim_Date.Date
+
+relationship ee2d1a5b-eea5-420e-6991-2b08ba1de28e
+	fromColumn: Fact_Orders.order_date
+	toColumn: Dim_Date.Date
+

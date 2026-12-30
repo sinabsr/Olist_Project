@@ -1,0 +1,101 @@
+table Fact_Reviews
+	lineageTag: 2ecad229-b990-4527-ab06-3b7cb3fadadd
+
+	column review_id
+		dataType: string
+		lineageTag: a02dc8a8-fdae-46d4-bd4c-a66b34fdc329
+		summarizeBy: none
+		sourceColumn: review_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 2860ab37-8d18-4614-8613-05a12e3459d0
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: ef4b5df6-7e6f-4297-8bf8-101176b18a4c
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_comment_title
+		dataType: string
+		lineageTag: 38fc5fe1-461b-4932-90be-38d1bec2debc
+		summarizeBy: none
+		sourceColumn: review_comment_title
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_comment_message
+		dataType: string
+		lineageTag: 7ed52fd8-565d-4da9-9f43-229ee833cb62
+		summarizeBy: none
+		sourceColumn: review_comment_message
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_creation_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3470f966-8a3b-44bb-81f4-d4b25467eb23
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+		variation Variation
+			isDefault
+			relationship: 559d6c7b-b5de-4ed0-a053-a0d67f892d83
+			defaultHierarchy: LocalDateTable_64291320-3ea2-427a-b0be-4c124c586bbd.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_answer_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a1f61e2-73fe-4943-8e35-562648e8c53e
+		summarizeBy: none
+		sourceColumn: review_answer_timestamp
+
+		variation Variation
+			isDefault
+			relationship: ec012ac1-8e84-4ae2-85bf-89a70b803dba
+			defaultHierarchy: LocalDateTable_a1ee8346-4415-4bc4-b82d-c8b0eb5d4134.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Reviews = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_order_reviews_dataset"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 2", {{"review_score", Int64.Type}})
+				in
+				  #"Changed column type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

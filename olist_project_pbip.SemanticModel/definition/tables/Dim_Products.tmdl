@@ -1,0 +1,120 @@
+table Dim_Products
+	lineageTag: 22f65d39-8ac6-4ebc-97d8-31c9935a0e02
+
+	column product_id
+		dataType: string
+		lineageTag: 3515835a-e063-4a56-8782-58a6762dca88
+		summarizeBy: none
+		sourceColumn: product_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_lenght
+		dataType: int64
+		formatString: 0
+		lineageTag: 316b7590-fdba-4d1d-b448-c5126a94166b
+		summarizeBy: none
+		sourceColumn: product_name_lenght
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_description_lenght
+		dataType: int64
+		formatString: 0
+		lineageTag: dd37672d-b4b0-4a19-a2fd-9916af2ec49b
+		summarizeBy: none
+		sourceColumn: product_description_lenght
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_photos_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: e888f50b-7ebb-496b-8114-a41709d6c6ce
+		summarizeBy: none
+		sourceColumn: product_photos_qty
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_weight_g
+		dataType: int64
+		formatString: 0
+		lineageTag: 61f24c2a-c3b6-4726-9a52-bd0fc1ba4f16
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_length_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: a3d6b05a-b224-47e3-98c4-437945726c44
+		summarizeBy: none
+		sourceColumn: product_length_cm
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_height_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: 2557ee04-3a4c-494a-baa0-b65e58f5748f
+		summarizeBy: none
+		sourceColumn: product_height_cm
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_width_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: 2088440e-1fdb-41af-806f-49e74b9df4dc
+		summarizeBy: none
+		sourceColumn: product_width_cm
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category_name_english
+		dataType: string
+		lineageTag: 0c75481e-b8c0-45d3-bb65-c53b7f07ead3
+		summarizeBy: none
+		sourceColumn: product_category_name_english
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Products = m
+		mode: import
+		source =
+				let
+				  Source = Table.NestedJoin(olist_products_dataset, {"product_category_name"}, product_category_name_translation, {"product_category_name"}, "product_category_name_translation", JoinKind.LeftOuter),
+				  #"Expanded product_category_name_translation" = Table.ExpandTableColumn(Source, "product_category_name_translation", {"product_category_name_english"}, {"product_category_name_english"}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Expanded product_category_name_translation", {"product_id", "product_category_name", "product_category_name_english", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"}),
+				  #"Removed columns" = Table.RemoveColumns(#"Reordered columns",{"product_category_name", "product_category_name_translation.product_category_name_english"}),
+				  #"Replaced value" = Table.ReplaceValue(#"Removed columns", "_", " ", Replacer.ReplaceText, {"product_category_name_english"}),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Replaced value", {{"product_category_name_english", type text}}),
+				  #"Inserted capitalize each word" = Table.AddColumn(#"Changed column type", "Capitalize Each Word", each Text.Proper([product_category_name_english]), type nullable text),
+				  #"Reordered columns 1" = Table.ReorderColumns(#"Inserted capitalize each word", {"product_id", "product_category_name_english", "Capitalize Each Word", "product_name_lenght", "product_description_lenght", "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm"}),
+				  #"Removed columns 1" = Table.RemoveColumns(#"Reordered columns 1", {"product_category_name_english"}),
+				  #"Renamed columns" = Table.RenameColumns(#"Removed columns 1", {{"Capitalize Each Word", "product_category_name_english"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"product_weight_g", Int64.Type}, {"product_description_lenght", Int64.Type}})
+				in
+				  #"Changed column type 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,76 @@
+table Dim_Customers
+	lineageTag: 5a02c44c-92e6-4e20-aa9f-4f11822397ca
+
+	column customer_id
+		dataType: string
+		lineageTag: d5033293-f7e3-4ed0-b218-dd366380a112
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 7034d59b-d62a-4c9c-a654-de8b70522e3f
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_zip_code_prefix
+		dataType: string
+		lineageTag: 0326ab69-461a-4666-b9be-f161d9c23015
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_city
+		dataType: string
+		displayFolder: location
+		lineageTag: 04c356c5-d854-41c9-bc0c-cbc1a67c6068
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer State'
+		dataType: string
+		displayFolder: location
+		lineageTag: b310d496-c918-49cd-8709-3395c3af7b12
+		summarizeBy: none
+		sourceColumn: Customer State
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Customers = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Databases("."),
+				  #"Navigation 1" = Source{[Name = "OlistBi"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Schema = "dbo", Item = "olist_customers_dataset"]}[Data],
+				  #"Added custom" = Table.TransformColumnTypes(Table.AddColumn(#"Navigation 2", "customer_zip_code_prefix_fixed", each Text.PadStart(Text.From([customer_zip_code_prefix]),5,"0")), {{"customer_zip_code_prefix_fixed", type text}}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Added custom", {"customer_id", "customer_unique_id", "customer_zip_code_prefix_fixed", "customer_zip_code_prefix", "customer_city", "customer_state"}),
+				  #"Removed columns" = Table.RemoveColumns(#"Reordered columns", {"customer_zip_code_prefix"}),
+				  #"Renamed columns" = Table.RenameColumns(#"Removed columns", {{"customer_zip_code_prefix_fixed", "customer_zip_code_prefix"}}),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Renamed columns", {{"customer_city", type text}}),
+				  #"Capitalized each word" = Table.TransformColumns(#"Changed column type", {{"customer_city", each Text.Proper(_), type nullable text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Capitalized each word",{{"customer_state", "Customer State"}})
+				in
+				  #"Renamed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

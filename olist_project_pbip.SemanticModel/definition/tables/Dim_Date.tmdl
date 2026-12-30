@@ -1,0 +1,74 @@
+table Dim_Date
+	lineageTag: 011d40e9-9ff5-4e52-a4d7-4ff5a812a026
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Long Date
+		lineageTag: 1aebd0ba-cd18-4947-971e-bff048d2e2ef
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year = YEAR(Dim_Date[Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: e9ccca7e-06ec-4e35-8965-049c2a9bc2bf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Quarter = QUARTER(Dim_Date[Date])
+		formatString: 0
+		lineageTag: 46a87042-4391-4c8b-b4ac-74e8ed664cc0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column MonthNumber = MONTH(Dim_Date[Date])
+		formatString: 0
+		lineageTag: e3043951-382b-422a-b78d-465a2cd4f9dd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column MonthName = FORMAT(Dim_Date[Date],"MMMM")
+		lineageTag: 48367b45-1bfd-4eaa-b29e-6550c3997a4f
+		summarizeBy: none
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 68e0177b-c1ef-4371-9e59-ce8bb902181b
+
+		level Date
+			lineageTag: ccca2e16-3955-4914-b45f-f087baf4f8ae
+			column: Date
+
+		level Year
+			lineageTag: 07acae86-67bb-4968-9ecf-2f6e5841b95d
+			column: Year
+
+		level Quarter
+			lineageTag: e7899ec9-721a-4f82-adc7-544a5451dcc6
+			column: Quarter
+
+		level MonthNumber
+			lineageTag: 22e1d39b-8111-4bb8-a9b6-31cfe8472e62
+			column: MonthNumber
+
+		level MonthName
+			lineageTag: cdb9679f-72a7-4b86-9daf-8f6c311ee901
+			column: MonthName
+
+	partition Dim_Date = calculated
+		mode: import
+		source = CALENDAR(date(2016,9,4),DATE(2018,10,17))
+
+	annotation PBI_Id = f41df09b36b4437b8bd6c17f795f2904
+
